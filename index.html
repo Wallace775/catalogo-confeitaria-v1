@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Catálogo de produtos - Confeitaria Artesanal">
+    <title>Catálogo | Confeitaria</title>
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Supabase JS -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Estilos -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header" role="banner">
+        <div class="header__container">
+            <div class="header__logo">
+                <i class="ph ph-cake header__icon"></i>
+                <h1 class="header__title" id="header-title">Carregando...</h1>
+            </div>
+            <button class="header__cart-btn" id="cart-btn" aria-label="Abrir carrinho">
+                <i class="ph ph-shopping-bag"></i>
+                <span class="header__cart-count" id="cart-count">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main" role="main">
+        <!-- Categories Navigation -->
+        <nav class="categories" id="categories-nav" aria-label="Categorias de produtos">
+            <!-- Categorias serão inseridas via JS -->
+        </nav>
+
+        <!-- Products Grid -->
+        <section class="products" aria-label="Lista de produtos">
+            <div class="products__container" id="products-container">
+                <!-- Produtos serão inseridos via JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Cart Summary -->
+    <aside class="cart-floating" id="cart-floating" hidden>
+        <div class="cart-floating__info">
+            <span class="cart-floating__total-label">Total:</span>
+            <span class="cart-floating__total-value" id="cart-floating-total">R$ 0,00</span>
+        </div>
+        <button class="cart-floating__btn" id="cart-floating-checkout">
+            <i class="ph ph-whatsapp-logo"></i>
+            Finalizar Pedido
+        </button>
+    </aside>
+
+    <!-- Cart Modal -->
+    <div class="modal-overlay" id="cart-modal-overlay" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal__header">
+                <h2 class="modal__title" id="modal-title">Seu Carrinho</h2>
+                <button class="modal__close" id="modal-close" aria-label="Fechar carrinho">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            
+            <div class="modal__body">
+                <!-- Cart Items -->
+                <div class="cart-items" id="cart-items">
+                    <!-- Itens do carrinho serão inseridos via JS -->
+                </div>
+                
+                <!-- Cart Empty State -->
+                <div class="cart-empty" id="cart-empty" hidden>
+                    <i class="ph ph-shopping-cart cart-empty__icon"></i>
+                    <p class="cart-empty__text">Seu carrinho está vazio</p>
+                    <p class="cart-empty__subtext">Adicione produtos deliciosos!</p>
+                </div>
+                
+                <!-- Cart Summary -->
+                <div class="cart-summary" id="cart-summary" hidden>
+                    <div class="cart-summary__row">
+                        <span>Subtotal</span>
+                        <span id="cart-subtotal">R$ 0,00</span>
+                    </div>
+                    <div class="cart-summary__row cart-summary__row--total">
+                        <span>Total</span>
+                        <span id="cart-total">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal__footer" id="modal-footer" hidden>
+                <button class="modal__checkout-btn" id="modal-checkout">
+                    <i class="ph ph-whatsapp-logo"></i>
+                    Finalizar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal-overlay" id="checkout-modal-overlay" hidden>
+        <div class="modal modal--checkout" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+            <div class="modal__header">
+                <h2 class="modal__title" id="checkout-title">Finalizar Pedido</h2>
+                <button class="modal__close" id="checkout-modal-close" aria-label="Fechar">
+                    <i class="ph ph-x"></i>
+                </button>
+            </div>
+            
+            <div class="modal__body">
+                <form class="checkout-form" id="checkout-form">
+                    <div class="checkout-form__group">
+                        <label class="checkout-form__label" for="cliente-nome">
+                            <i class="ph ph-user"></i>
+                            Seu Nome
+                        </label>
+                        <input 
+                            type="text" 
+                            class="checkout-form__input" 
+                            id="cliente-nome" 
+                            name="cliente_nome"
+                            placeholder="Digite seu nome completo"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="checkout-form__group">
+                        <label class="checkout-form__label" for="cliente-whatsapp">
+                            <i class="ph ph-whatsapp-logo"></i>
+                            Seu WhatsApp
+                        </label>
+                        <input 
+                            type="tel" 
+                            class="checkout-form__input" 
+                            id="cliente-whatsapp" 
+                            name="cliente_whatsapp"
+                            placeholder="(00) 00000-0000"
+                            required
+                        >
+                    </div>
+                    
+                    <div class="checkout-form__summary">
+                        <h3 class="checkout-form__summary-title">Resumo do Pedido</h3>
+                        <div id="checkout-items-summary"></div>
+                        <div class="checkout-form__total">
+                            <span>Total a pagar:</span>
+                            <strong id="checkout-total-value">R$ 0,00</strong>
+                        </div>
+                    </div>
+                </form>
+                
+                <div class="checkout-loading" id="checkout-loading" hidden>
+                    <i class="ph ph-circle-notch checkout-loading__icon"></i>
+                    <p>Processando seu pedido...</p>
+                </div>
+                
+                <div class="checkout-error" id="checkout-error" hidden>
+                    <i class="ph ph-warning-circle"></i>
+                    <p>Erro ao processar pedido. Tente novamente.</p>
+                </div>
+            </div>
+            
+            <div class="modal__footer" id="checkout-modal-footer">
+                <button type="submit" form="checkout-form" class="modal__checkout-btn" id="checkout-submit">
+                    <i class="ph ph-whatsapp-logo"></i>
+                    Enviar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast" hidden>
+        <i class="ph ph-check-circle toast__icon"></i>
+        <span class="toast__message" id="toast-message"></span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
